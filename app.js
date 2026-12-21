@@ -128,6 +128,12 @@ function viewList(){
 ${lsOK?'':'<p class="hint"><b>Achtung:</b> Dieser Browser lässt gerade nichts speichern (vielleicht ein privates Fenster). Bitte normal öffnen.</p>'}
 <div class="cards">${Ps.map(P=>{const{tot,dn}=stats(P);return`<button class="mc${tot&&dn===tot?' fin':''}" data-open="${P.id}"><span class="th" data-th="${P.id}">${ICON[P.icon]||ICON.garn}</span><span><span class="h3">${P.title}</span><span class="sub">${P.sub||''}</span><span class="mbar"><i style="width:${tot?dn/tot*100:0}%"></i></span><span class="pc">${tot&&dn===tot?'Fertig!':dn?`${dn} von ${tot} Schritten`:`${tot} Schritte · noch nicht begonnen`}</span></span></button>`}).join('')}</div>
 <button class="big" data-a="neu">+ Neue Anleitung</button>
+<section class="panel" id="suche"><h2>Anleitung finden</h2>
+<label class="f" for="sQ">Was möchtest du häkeln?</label>
+<input type="text" id="sQ" placeholder="z. B. Igel, Schaf, Topflappen" enterkeyhint="search" autocomplete="off">
+<div class="chips" id="sChips">${['Igel','Hase','Schaf','Eule','Bär','Topflappen','Mütze','Weihnachtsstern'].map(w=>`<button type="button" data-w="${w}">${w}</button>`).join('')}</div>
+<div class="row" id="sLinks" hidden><a class="btn pri sl" id="sWeb" target="_blank" rel="noopener">Kostenlose Anleitungen</a><a class="btn sl" id="sImg" target="_blank" rel="noopener">Bilder ansehen</a><a class="btn sl" id="sVid" target="_blank" rel="noopener">Videos zum Mithäkeln</a></div>
+<p class="mut">Die Suche öffnet sich im Browser. Gefällt dir eine Anleitung? Die Seite oder PDF an <b>Isabel</b> schicken, dann kommt sie mit Erklärungen hierher.</p></section>
 <section class="panel" id="inst" hidden><h2>Als App auf den Handy-Bildschirm</h2><p id="instTx"></p><button class="btn pri" id="bInst" hidden>Als App installieren</button></section>
 <section class="panel"><h2>Sichern</h2>
 <p>Alles bleibt <b>nur auf diesem Handy</b>. Eine <b>Sicherung</b> ist eine Datei mit allen Haken, Notizen und Fotos. Bitte ab und zu eine machen und z. B. per E-Mail an dich selbst schicken.</p>
@@ -141,6 +147,13 @@ ${lsOK?'':'<p class="hint"><b>Achtung:</b> Dieser Browser lässt gerade nichts s
  if(!standalone()){const tx=$('instTx');
   if(isIOS){tx.innerHTML='In <b>Safari</b> unten auf das <b>Teilen-Symbol</b> tippen (Quadrat mit Pfeil nach oben), dann <b>„Zum Home-Bildschirm“</b>. Dann öffnet sich das Häkelbuch wie eine App, und deine Sachen bleiben sicherer gespeichert.';$('inst').hidden=false}
   else{tx.innerHTML='Dann öffnet sich das Häkelbuch wie eine App, und deine Sachen bleiben sicherer gespeichert. Falls kein Knopf erscheint: im Browser-Menü <b>⋮</b> auf <b>„Zum Startbildschirm hinzufügen“</b> tippen.';$('inst').hidden=false;$('bInst').hidden=!bip}}
+ const sq=$('sQ');const setQ=()=>{const q=sq.value.trim();$('sLinks').hidden=!q;if(!q)return;
+  $('sWeb').href='https://www.google.de/search?hl=de&q='+encodeURIComponent('Häkelanleitung kostenlos '+q);
+  $('sImg').href='https://www.google.de/search?hl=de&udm=2&q='+encodeURIComponent(q+' häkeln');
+  $('sVid').href='https://www.youtube.com/results?search_query='+encodeURIComponent(q+' häkeln Anleitung deutsch')};
+ sq.addEventListener('input',setQ);
+ sq.addEventListener('keydown',e=>{if(e.key==='Enter'&&sq.value.trim()){e.preventDefault();setQ();$('sWeb').click()}});
+ $('sChips').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;sq.value=b.dataset.w;setQ();$('sLinks').scrollIntoView({block:'nearest',behavior:reduce()?'auto':'smooth'})});
  try{$('bShare').hidden=!(navigator.canShare&&navigator.canShare({files:[new File(['{}'],'t.json',{type:'application/json'})]}))}catch(e){}
 }
 
